@@ -1,0 +1,240 @@
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+
+const ui = {
+  avatar: $('optAvatar'),
+  status: $('status'),
+  maskEnabled: $('optMaskEnabled'),
+  fields: Array.from(document.querySelectorAll('#optFields input[data-field]')),
+  personaInputs: Array.from(document.querySelectorAll('#personaForm input[data-persona]')),
+  newPersona: $('optNewPersona'),
+  scannerEnabled: $('optScannerEnabled'),
+  guardEnabled: $('optGuardEnabled'),
+  autoRejectCookies: $('optAutoRejectCookies'),
+  keywords: $('optKeywords'),
+  keywordCount: $('keywordCount'),
+  resetKeywords: $('optResetKeywords'),
+  pausedList: $('pausedList'),
+  pausedEmpty: $('pausedEmpty'),
+  resetAll: $('optResetAll'),
+  version: $('version')
+};
+
+let settings = null;
+let statusTimer = 0;
+let keywordTimer = 0;
+
+function setStatus(text, isError) {
+  clearTimeout(statusTimer);
+  ui.status.textContent = text;
+  ui.status.hidden = !text;
+  ui.status.classList.toggle('error', !!isError);
+  if (text) {
+    statusTimer = window.setTimeout(() => {
+      ui.status.hidden = true;
+      ui.status.textContent = '';
+    }, 3200);
+  }
+}
+
+async function sendUpdate(patch) {
+  try {
+    settings = await browser.runtime.sendMessage({ type: 'mask:updateSettings', patch });
+    return settings;
+  } catch (_) {
+    setStatus('Could not save settings.', true);
+    return null;
+  }
+}
+
+function renderAvatar() {
+  const p = settings.persona;
+  const initials = `${(p.firstName || 'M').charAt(0)}${(p.lastName || '').charAt(0)}`.toUpperCase() || 'M';
+  ui.avatar.textContent = initials;
+}
+
+function renderToggles() {
+  ui.maskEnabled.checked = settings.maskEnabled;
+  ui.scannerEnabled.checked = settings.scannerEnabled;
+  ui.guardEnabled.checked = settings.guardEnabled;
+  ui.autoRejectCookies.checked = settings.autoRejectCookies;
+}
+
+function renderFieldState() {
+  for (const input of ui.fields) {
+    const group = input.dataset.field;
+    input.checked = settings.fields[group] === true;
+    input.disabled = !settings.maskEnabled;
+  }
+}
+
+function renderPersonaInputs() {
+  for (const input of ui.personaInputs) {
+    const key = input.dataset.persona;
+    input.value = settings.persona[key] || '';
+  }
+}
+
+function renderKeywords() {
+  ui.keywords.value = settings.keywords.join('\n');
+  updateKeywordCount();
+}
+
+function updateKeywordCount() {
+  const count = ui.keywords.value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .length;
+  ui.keywordCount.textContent = `(${count} phrase${count === 1 ? '' : 's'})`;
+}
+
+function renderPaused() {
+  ui.pausedList.replaceChildren();
+  ui.pausedEmpty.hidden = settings.pausedSites.length > 0;
+
+  for (const site of settings.pausedSites) {
+    const row = document.createElement('div');
+    row.className = 'paused-row';
+
+    const name = document.createElement('span');
+    name.textContent = site;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn small';
+    button.textContent = 'Resume';
+    button.addEventListener('click', async () => {
+      const next = settings.pausedSites.filter((entry) => entry !== site);
+      const saved = await sendUpdate({ pausedSites: next });
+      if (saved) {
+        renderPaused();
+        setStatus(`Resumed on ${site}. Reload open tabs to apply.`);
+      }
+    });
+
+    row.append(name, button);
+    ui.pausedList.append(row);
+  }
+}
+
+function renderAll() {
+  renderAvatar();
+  renderToggles();
+  renderFieldState();
+  renderPersonaInputs();
+  renderKeywords();
+  renderPaused();
+}
+
+async function saveKeywordsNow() {
+  clearTimeout(keywordTimer);
+  const keywords = ui.keywords.value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const saved = await sendUpdate({ keywords });
+  updateKeywordCount();
+  if (saved) setStatus('Saved.');
+}
+
+function bindEvents() {
+  ui.maskEnabled.addEventListener('change', async () => {
+    const saved = await sendUpdate({ maskEnabled: ui.maskEnabled.checked });
+    if (saved) {
+      renderFieldState();
+      setStatus('Saved.');
+    }
+  });
+
+  ui.fields.forEach((input) => {
+    input.addEventListener('change', async () => {
+      const saved = await sendUpdate({ fields: { [input.dataset.field]: input.checked } });
+      if (saved) setStatus('Saved.');
+    });
+  });
+
+  ui.personaInputs.forEach((input) => {
+    input.addEventListener('change', async () => {
+      const key = input.dataset.persona;
+      const value = input.value.trim();
+      if (!value) {
+        input.value = settings.persona[key] || '';
+        setStatus('Persona fields cannot be empty.', true);
+        return;
+      }
+      const saved = await sendUpdate({ persona: { [key]: value } });
+      if (saved) {
+        renderAvatar();
+        setStatus('Saved.');
+      }
+    });
+  });
+
+  ui.newPersona.addEventListener('click', async () => {
+    const saved = await sendUpdate({ persona: MaskLib.generatePersona() });
+    if (saved) {
+      renderPersonaInputs();
+      renderAvatar();
+      setStatus('New stand-in persona generated.');
+    }
+  });
+
+  ui.scannerEnabled.addEventListener('change', async () => {
+    const saved = await sendUpdate({ scannerEnabled: ui.scannerEnabled.checked });
+    if (saved) setStatus('Saved.');
+  });
+
+  ui.guardEnabled.addEventListener('change', async () => {
+    const saved = await sendUpdate({ guardEnabled: ui.guardEnabled.checked });
+    if (saved) setStatus('Saved.');
+  });
+
+  ui.autoRejectCookies.addEventListener('change', async () => {
+    const saved = await sendUpdate({ autoRejectCookies: ui.autoRejectCookies.checked });
+    if (saved) setStatus('Saved.');
+  });
+
+  ui.keywords.addEventListener('input', () => {
+    updateKeywordCount();
+    clearTimeout(keywordTimer);
+    keywordTimer = window.setTimeout(() => {
+      void saveKeywordsNow();
+    }, 600);
+  });
+
+  ui.keywords.addEventListener('change', () => {
+    void saveKeywordsNow();
+  });
+
+  ui.resetKeywords.addEventListener('click', async () => {
+    ui.keywords.value = MaskLib.defaultKeywords().join('\n');
+    updateKeywordCount();
+    await saveKeywordsNow();
+  });
+
+  ui.resetAll.addEventListener('click', async () => {
+    if (!window.confirm('Reset all Mask settings to defaults?')) return;
+    const saved = await sendUpdate(MaskLib.defaultSettings());
+    if (saved) {
+      renderAll();
+      setStatus('All settings reset.');
+    }
+  });
+}
+
+async function init() {
+  ui.version.textContent = browser.runtime.getManifest().version;
+
+  try {
+    settings = await browser.runtime.sendMessage({ type: 'mask:getSettings' });
+    bindEvents();
+    renderAll();
+  } catch (_) {
+    setStatus('Could not load Mask settings.', true);
+  }
+}
+
+init();

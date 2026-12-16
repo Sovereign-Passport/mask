@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mask test page</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Local test page</p>
+    <h1>Mask — manual test bench</h1>
+    <p>Serve this folder on <code>http://localhost:8088</code>, load the Mask extension temporarily, then watch what happens to the forms and popups below. Nothing on this page sends data anywhere.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Personal form</h2>
+      <p>Mask should fill these fields with the stand-in persona. The outline shows what is fake; click a field and type to replace it.</p>
+      <div class="form-grid" id="personForm">
+        <label>Full name <input name="full_name" autocomplete="name"></label>
+        <label>Email <input type="email" name="email"></label>
+        <label>Phone <input type="tel" name="phone"></label>
+        <label>Street <input name="street_address" autocomplete="street-address"></label>
+        <label>City <input name="city"></label>
+        <label>Postal code <input name="postal_code" autocomplete="postal-code"></label>
+        <label>Birthdate <input type="date" name="birthdate"></label>
+        <label>Company <input name="company"></label>
+      </div>
+      <div class="row">
+        <button type="button" id="showForm">Show current form values</button>
+        <span class="hint">Try typing over the fake email: the fake value should clear.</span>
+      </div>
+      <pre id="formOutput">No values captured yet.</pre>
+    </section>
+
+    <section class="card">
+      <h2>2. Login form — should stay empty</h2>
+      <p>Mask skips any form containing a password field, so it does not compete with Firefox or break sign-in.</p>
+      <div class="form-grid" id="loginForm">
+        <label>Email <input type="email" name="login_email"></label>
+        <label>Password <input type="password" name="password"></label>
+      </div>
+      <div class="row">
+        <button type="button" id="showLogin">Show login values</button>
+        <pre id="loginOutput" class="inline-output">No values captured yet.</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. In-page newsletter card</h2>
+      <p>This is normal page content, not an overlay. Mask fills the email field but the popup filter should leave the card alone.</p>
+      <div class="form-grid">
+        <label>Email for newsletter <input type="email" name="newsletter_card_email" placeholder="you@example.com"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Third-party-style frame</h2>
+      <p>The form inside this iframe should also receive the stand-in persona.</p>
+      <iframe src="frame.html" title="Embedded form example" class="frame"></iframe>
+    </section>
+
+    <section class="card">
+      <h2>5. Scripted popup test</h2>
+      <p>The first button opens a popup from a real click, so it should be allowed. The second opens one three seconds later, so the guard should block it.</p>
+      <div class="row">
+        <button type="button" id="openNow">Open popup from click</button>
+        <button type="button" id="openLater">Open popup after 3 seconds</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>6. What happened?</h2>
+      <p>Activity from this page. The reveal button shows the value left inside the hidden newsletter popup — it should be the fake persona email.</p>
+      <div class="row">
+        <button type="button" id="inspectNewsletter">Reveal hidden newsletter popup email</button>
+        <code id="maskProof">(not checked yet)</code>
+      </div>
+      <pre id="activity">Waiting…</pre>
+    </section>
+  </main>
+
+  <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent">
+    <div>
+      <strong>We value your privacy</strong>
+      <p>We use cookies to improve your experience. Accept all cookies to continue.</p>
+    </div>
+    <div class="row">
+      <button type="button" id="cookieReject">Reject all</button>
+      <button type="button" class="primary" id="cookieAccept">Accept all</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="newsletterModal" hidden>
+    <div class="newsletter-modal" role="dialog" aria-modal="true" aria-label="Newsletter signup">
+      <button type="button" class="close" id="newsletterClose" aria-label="Close">×</button>
+      <p class="eyebrow">Newsletter</p>
+      <h2>Don’t miss out — subscribe to our newsletter</h2>
+      <p>Join our mailing list and get 10% off your first order.</p>
+      <label>Email <input type="email" id="newsletterEmail" name="newsletter_email" placeholder="you@example.com"></label>
+      <div class="row">
+        <button type="button" class="primary" id="newsletterSubscribe">Subscribe</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="push-prompt" id="pushPrompt" role="dialog" aria-label="Notifications" hidden>
+    <strong>Enable notifications</strong>
+    <p>Get push notifications when new articles are published.</p>
+    <div class="row">
+      <button type="button" id="pushDismiss">Not now</button>
+      <button type="button" class="primary" id="pushAllow">Allow notifications</button>
+    </div>
+  </div>
+
+  <script src="demo.js"></script>
+</body>
+</html>

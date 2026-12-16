@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mask settings</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <div class="options-wrap">
+    <header class="brand">
+      <div class="avatar" id="optAvatar" aria-hidden="true">M</div>
+      <div>
+        <h1>Mask settings</h1>
+        <p class="tagline">A stand-in persona for the open web — your identity stays with you.</p>
+      </div>
+    </header>
+
+    <p class="status" id="status" role="status" hidden></p>
+
+    <section class="panel">
+      <div class="row">
+        <label class="switch" title="Toggle Mask">
+          <input type="checkbox" id="optMaskEnabled" aria-label="Enable Mask">
+          <span class="track"></span>
+        </label>
+        <div>
+          <h2>Mask</h2>
+          <p>Fill personal fields with this stand-in persona. Nothing here is sent anywhere; settings stay in this Firefox profile.</p>
+        </div>
+      </div>
+
+      <fieldset class="fields" id="optFields">
+        <legend>What Mask fills</legend>
+        <label><input type="checkbox" data-field="name"> Name</label>
+        <label><input type="checkbox" data-field="email"> Email</label>
+        <label><input type="checkbox" data-field="phone"> Phone</label>
+        <label><input type="checkbox" data-field="address"> Address</label>
+        <label><input type="checkbox" data-field="birthdate"> Birthdate</label>
+        <label><input type="checkbox" data-field="company"> Company</label>
+      </fieldset>
+
+      <div class="form-grid" id="personaForm">
+        <label>First name
+          <input type="text" data-persona="firstName" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Last name
+          <input type="text" data-persona="lastName" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Email
+          <input type="text" data-persona="email" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Phone
+          <input type="text" data-persona="phone" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Street
+          <input type="text" data-persona="street" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Apartment / suite
+          <input type="text" data-persona="street2" autocomplete="off" spellcheck="false">
+        </label>
+        <label>City
+          <input type="text" data-persona="city" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Province / state
+          <input type="text" data-persona="region" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Postal code
+          <input type="text" data-persona="postalCode" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Country
+          <input type="text" data-persona="country" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Birthdate
+          <input type="date" data-persona="birthdate">
+        </label>
+        <label>Company
+          <input type="text" data-persona="company" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="optNewPersona" type="button">Generate new persona</button>
+        <span class="muted">Use fictional details. If a site needs the real person, it must ask you.</span>
+      </div>
+
+      <p class="info">Mask never overwrites a field that already has a value, including values filled by Firefox. It skips login, password and payment forms so it does not compete with Firefox’s built-in helpers or break checkout. If you start typing in a masked field, the stand-in clears and the field becomes yours.</p>
+    </section>
+
+    <section class="panel">
+      <div class="row">
+        <label class="switch" title="Toggle popup filter">
+          <input type="checkbox" id="optScannerEnabled" aria-label="Enable popup filter">
+          <span class="track"></span>
+        </label>
+        <div>
+          <h2>Popup filter</h2>
+          <p>Look for popup-like overlays whose text matches the phrases below, then reject or hide them. Normal page content is never scanned.</p>
+        </div>
+      </div>
+
+      <label class="subcheck"><input type="checkbox" id="optGuardEnabled"> Block scripted popups without a click</label>
+      <label class="subcheck"><input type="checkbox" id="optAutoRejectCookies"> Prefer “Reject all” on cookie banners</label>
+
+      <div class="keywords-head">
+        <label for="optKeywords"><strong>Keyword phrases</strong> <span class="muted" id="keywordCount"></span></label>
+        <button class="btn small" id="optResetKeywords" type="button">Reset to defaults</button>
+      </div>
+      <textarea id="optKeywords" spellcheck="false" autocomplete="off"></textarea>
+      <p class="muted">One phrase per line. Matching ignores accents, case and curly apostrophes. Edit or remove phrases if a site’s own popup is being hidden by mistake.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Whitelisted sites</h2>
+      <p class="muted">Paused sites receive no Mask, no popup filtering and no scripted-popup guard. Add a site with “Pause here” in the toolbar popup. Reload open tabs after changing this list.</p>
+      <div class="paused-list" id="pausedList"></div>
+      <p class="muted" id="pausedEmpty">No whitelisted sites yet.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Reset</h2>
+      <div class="actions">
+        <button class="btn danger" id="optResetAll" type="button">Reset all settings</button>
+        <span class="muted">Restores every option to its protective default and generates a fresh persona.</span>
+      </div>
+    </section>
+
+    <footer class="footer options-footer">
+      <span>Mask v<span id="version"></span> · local only · no telemetry · no network requests</span>
+      <span>Sovereign Passport</span>
+    </footer>
+  </div>
+
+  <script src="lib.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

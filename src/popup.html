@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mask</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <header class="brand">
+    <div class="avatar" id="avatar" aria-hidden="true">M</div>
+    <div>
+      <h1>Mask</h1>
+      <p class="tagline">A stand-in persona for the open web</p>
+    </div>
+  </header>
+
+  <section class="site" id="siteSection">
+    <div>
+      <span class="label">This site</span>
+      <strong id="siteName">This page</strong>
+    </div>
+    <button class="btn small" id="pauseBtn" type="button">Pause here</button>
+  </section>
+  <p class="paused-note" id="pausedNote" hidden>Whitelisted on this site. Mask, popup filter and scripted-popup guard are paused here; reloading applies changes.</p>
+
+  <main class="stack">
+    <section class="panel">
+      <div class="row">
+        <label class="switch" title="Toggle Mask">
+          <input type="checkbox" id="maskEnabled" aria-label="Enable Mask">
+          <span class="track"></span>
+        </label>
+        <div>
+          <h2>Mask</h2>
+          <p>Fill personal fields with a stand-in persona.</p>
+        </div>
+      </div>
+
+      <fieldset class="fields" id="fieldSet">
+        <legend>What Mask fills</legend>
+        <label><input type="checkbox" data-field="name"> Name</label>
+        <label><input type="checkbox" data-field="email"> Email</label>
+        <label><input type="checkbox" data-field="phone"> Phone</label>
+        <label><input type="checkbox" data-field="address"> Address</label>
+        <label><input type="checkbox" data-field="birthdate"> Birthdate</label>
+        <label><input type="checkbox" data-field="company"> Company</label>
+      </fieldset>
+
+      <div class="persona" id="personaCard">
+        <div class="persona-head">
+          <span>Stand-in persona</span>
+          <button class="link" id="newPersona" type="button">New persona</button>
+        </div>
+        <dl id="personaList"></dl>
+      </div>
+
+      <p class="info">Mask fills forms — including popups and third-party frames — with this stand-in. Your real details are never used. If a site truly needs them, it must ask you directly; pause here when you choose to share.</p>
+    </section>
+
+    <section class="panel">
+      <div class="row">
+        <label class="switch" title="Toggle popup filter">
+          <input type="checkbox" id="scannerEnabled" aria-label="Enable popup filter">
+          <span class="track"></span>
+        </label>
+        <div>
+          <h2>Popup filter</h2>
+          <p>Neutralize overlays that match unwanted keywords.</p>
+        </div>
+      </div>
+      <label class="subcheck"><input type="checkbox" id="guardEnabled"> Block scripted popups without a click</label>
+      <label class="subcheck"><input type="checkbox" id="autoRejectCookies"> Prefer “Reject all” on cookie banners</label>
+    </section>
+
+    <section class="stats" id="stats">No activity on this page yet.</section>
+  </main>
+
+  <p class="status" id="status" role="status" hidden></p>
+
+  <footer class="footer">
+    <button class="link" id="optionsBtn" type="button">Persona &amp; keywords</button>
+    <span id="version"></span>
+  </footer>
+
+  <script src="lib.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

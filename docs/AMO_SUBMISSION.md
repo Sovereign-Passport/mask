@@ -106,7 +106,81 @@ If you want a signed build immediately while a listed review is pending:
 
 An unlisted signed `.xpi` installs in regular Firefox, but is not discoverable in AMO search.
 
-## 6. After publication
+## 6. CLI signing with the AMO API
+
+Mozilla's developer API uses JWT credentials generated in the AMO Developer Hub. `web-ext` (version 8 and later; version 10 is current) uses the API v5 submission endpoints and handles the JWT itself. No manual token creation is needed.
+
+### Get your API credentials
+
+1. Create or sign in to an account at <https://addons.mozilla.org/developers/>.
+2. Open <https://addons.mozilla.org/en-US/developers/addon/api/key/>. If you are on the new Developer Hub preview and cannot find API keys, switch back to the classic hub; the credentials page remains available there.
+3. Accept the API terms if prompted, then generate a new API key.
+4. Copy both values:
+   - **API key / JWT issuer** — short value such as `user:12345:678`.
+   - **API secret / JWT secret** — long value; treat it like a password. If it is lost or exposed, revoke it and generate a new key.
+5. Store them outside the repository, for example in `~/.config/mask/amo.env`:
+
+```bash
+mkdir -p ~/.config/mask
+chmod 700 ~/.config/mask
+nano ~/.config/mask/amo.env
+chmod 600 ~/.config/mask/amo.env
+```
+
+File contents:
+
+```dotenv
+AMO_API_KEY=user:12345:678
+AMO_API_SECRET=replace-with-the-long-secret
+```
+
+Never paste the secret into chat, an issue, or a commit. The repository `.gitignore` excludes `.env` and `*.env` files.
+
+### Sign an unlisted build
+
+Requires `web-ext` 10 (Node.js 22+) or a compatible version 8+:
+
+```bash
+set -a
+. "$HOME/.config/mask/amo.env"
+set +a
+
+web-ext sign \
+  --source-dir . \
+  --artifacts-dir web-ext-artifacts \
+  --channel=unlisted \
+  --api-key="$AMO_API_KEY" \
+  --api-secret="$AMO_API_SECRET" \
+  --ignore-files 'demo' 'demo/**' 'scripts' 'scripts/**' 'test' 'test/**' \
+    'README.md' 'PRIVACY.md' 'LICENSE' 'package.json' 'docs' 'docs/**' \
+    '.gitignore' 'web-ext-artifacts/**'
+```
+
+- On the first run, `web-ext` creates the add-on record under the API-key account if it does not exist yet, using the manifest GUID `mask@sovereign-passport.id`, and uploads version `0.1.1`.
+- When signing succeeds, the signed `.xpi` is downloaded into `web-ext-artifacts/`. This is the file to attach to a GitHub Release and distribute on your own site.
+- An unlisted build installs in regular Firefox but is not searchable on AMO. It is still subject to Mozilla's add-on policies and review.
+
+### Sign or submit a listed build
+
+`web-ext` 8+ can also submit to the listed channel:
+
+```bash
+web-ext sign \
+  --source-dir . \
+  --artifacts-dir web-ext-artifacts \
+  --channel=listed \
+  --api-key="$AMO_API_KEY" \
+  --api-secret="$AMO_API_SECRET" \
+  --ignore-files 'demo' 'demo/**' 'scripts' 'scripts/**' 'test' 'test/**' \
+    'README.md' 'PRIVACY.md' 'LICENSE' 'package.json' 'docs' 'docs/**' \
+    '.gitignore' 'web-ext-artifacts/**'
+```
+
+However, a listed submission requires listing metadata — name, summary, license, categories for each compatible app, and ideally screenshots and support details. For the first public listing it is usually simpler to let `web-ext sign --channel=unlisted` create the add-on record, then complete the listing in the AMO Developer Hub using the values in sections 2–4 (or pass a metadata JSON file with `--amo-metadata`).
+
+The API base URL used by `web-ext` is `https://addons.mozilla.org/api/v5/`. The older signing API v4 is frozen and only needed for legacy automation; `web-ext` 10 uses v5 automatically.
+
+## 7. After publication
 
 - Verify installing the signed build from AMO in a clean Firefox profile.
 - Check the toolbar icon placement (`default_area: "navbar"` for new installs).

@@ -138,7 +138,13 @@ Never paste the secret into chat, an issue, or a commit. The repository `.gitign
 
 ### Sign an unlisted build
 
-Requires `web-ext` 10 (Node.js 22+) or a compatible version 8+:
+Requires `web-ext` 10 (Node.js 22+) or a compatible version 8+. The helper script checks the credential file permissions, loads `~/.config/mask/amo.env`, and signs without putting the secret on the command line:
+
+```bash
+./scripts/amo-sign.sh unlisted
+```
+
+Manual equivalent:
 
 ```bash
 set -a
@@ -162,7 +168,7 @@ web-ext sign \
 
 ### Sign or submit a listed build
 
-`web-ext` 8+ can also submit to the listed channel:
+`web-ext` 8+ can also submit to the listed channel. Helper: `./scripts/amo-sign.sh listed`. Manual equivalent:
 
 ```bash
 web-ext sign \

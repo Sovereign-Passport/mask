@@ -235,6 +235,7 @@ icons/                   generated 16/32/48/96/128 PNGs
 demo/                    manual test bench
 test/lib.test.js         unit tests
 scripts/make-icons.py    icon generator
+scripts/amo-sign.sh      AMO API signing helper (reads ~/.config/mask/amo.env)
 docs/AGENT.md            settings schema and message API for a future agent
 docs/AMO_SUBMISSION.md   listing metadata and submission checklist
 ```

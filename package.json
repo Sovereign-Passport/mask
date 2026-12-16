@@ -1,12 +1,13 @@
 {
   "name": "mask-firefox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Mask — a stand-in persona and popup filter for Firefox.",
   "license": "MIT",
   "scripts": {
     "test": "node --test test/*.test.js",
     "start": "web-ext run --source-dir .",
-    "lint": "web-ext lint --source-dir . --ignore-files 'demo/**' 'scripts/**' 'test/**' 'README.md' 'LICENSE' 'package.json' 'docs/**' '.gitignore'"
+    "lint": "web-ext lint --source-dir . --ignore-files 'demo' 'demo/**' 'scripts' 'scripts/**' 'test' 'test/**' 'README.md' 'PRIVACY.md' 'LICENSE' 'package.json' 'docs' 'docs/**' '.gitignore' 'web-ext-artifacts/**'",
+    "build": "web-ext build --source-dir . --artifacts-dir web-ext-artifacts --overwrite-dest --ignore-files 'demo' 'demo/**' 'scripts' 'scripts/**' 'test' 'test/**' 'README.md' 'PRIVACY.md' 'LICENSE' 'package.json' 'docs' 'docs/**' '.gitignore' 'web-ext-artifacts/**'"
   }
 }

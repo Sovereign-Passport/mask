@@ -16,7 +16,7 @@ It is **not** a VPN, proxy, ad blocker, or tracker filter. Traffic still goes wh
 
 ## Status
 
-- **v0.1.0** — first working version, experimental.
+- **v0.1.1** — first working version, experimental; preparation for Firefox Add-ons (AMO) release.
 - Targets **Firefox 142+** (Manifest V3, MAIN-world content script support, current data-collection manifest key).
 - English interface; popup keyword matching covers English, French, and Spanish phrases.
 - Everything is local to the Firefox profile.
@@ -100,7 +100,11 @@ Everything protective is on by default:
 1. Open Firefox and go to `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on…**.
 3. Select `manifest.json` in this folder.
-4. The Mask icon appears in the toolbar. Pin it if you want the badge visible.
+4. Look for the Mask icon in the toolbar. New installs request the main toolbar (`default_area: "navbar"`).
+
+If Firefox placed Mask in the Extensions menu (the puzzle-piece icon) instead, pin it: click the puzzle-piece icon, then click the gear (or right-click **Mask**) and choose **Pin to Toolbar**. Firefox remembers that choice per extension.
+
+The badge is blank while a tab has no activity. On a page where Mask fills fields or neutralizes popups, it shows the total; click the icon to see the breakdown.
 
 Temporary add-ons disappear when Firefox restarts.
 
@@ -110,15 +114,15 @@ Temporary add-ons disappear when Firefox restarts.
 npx web-ext run --source-dir .
 ```
 
-### Permanent personal install
+### Permanent install / publishing
 
-Firefox requires signed add-ons for regular release builds. Options:
+Firefox requires signed add-ons for regular release builds. The release package and AMO submission checklist are in [`docs/AMO_SUBMISSION.md`](docs/AMO_SUBMISSION.md). Release candidates are built with:
 
-- submit an unlisted version through [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) (AMO signs it for your own use);
-- use Firefox Developer Edition or Nightly with `xpinstall.signatures.required` disabled;
-- keep loading temporarily from `about:debugging` for testing.
+```bash
+npm run build
+```
 
-This repository does not publish to AMO automatically.
+This repository does not publish to AMO automatically. A developer account at [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) is required to sign and list the add-on.
 
 ---
 
@@ -157,6 +161,8 @@ For `file://` pages, enable “Access your data for all websites” / file URL a
 ---
 
 ## Privacy and security
+
+See [`PRIVACY.md`](PRIVACY.md) for the public privacy policy.
 
 - **No network requests.** No telemetry, analytics, remote configuration, or remote code.
 - **No real data.** Mask never asks for your real name, email, phone, address, or identity.
@@ -203,29 +209,34 @@ The icons are generated without third-party imaging libraries:
 python3 scripts/make-icons.py
 ```
 
-### Lint
+### Lint and build
 
 ```bash
-npx web-ext lint --source-dir . --ignore-files 'demo/**' 'scripts/**' 'test/**' 'README.md' 'LICENSE' 'package.json' 'docs/**'
+npm run lint
+npm run build
 ```
+
+The build writes a signed-ready zip to `web-ext-artifacts/`. It contains only `manifest.json`, `src/`, and `icons/`.
 
 ### File tree
 
 ```text
-manifest.json          Firefox MV3 manifest
+manifest.json            Firefox MV3 manifest
+PRIVACY.md               privacy policy for the AMO listing
 src/
-  lib.js               pure shared logic (UMD; also loaded by Node tests)
-  background.js        settings cache, per-tab stats, badge, message router
-  guard-main.js        MAIN-world window.open guard
-  mask.js              form masking + overlay scanner
-  popup.html/.js       toolbar popup
-  options.html/.js     settings page
-  ui.css               shared styles for popup and options (light/dark)
-icons/                 generated 16/32/48/96/128 PNGs
-demo/                  manual test bench
-test/lib.test.js       unit tests
-scripts/make-icons.py  icon generator
-docs/AGENT.md          settings schema and message API for a future agent
+  lib.js                 pure shared logic (UMD; also loaded by Node tests)
+  background.js          settings cache, per-tab stats, badge, message router
+  guard-main.js          MAIN-world window.open guard
+  mask.js                form masking + overlay scanner
+  popup.html/.js         toolbar popup
+  options.html/.js       settings page
+  ui.css                 shared styles for popup and options (light/dark)
+icons/                   generated 16/32/48/96/128 PNGs
+demo/                    manual test bench
+test/lib.test.js         unit tests
+scripts/make-icons.py    icon generator
+docs/AGENT.md            settings schema and message API for a future agent
+docs/AMO_SUBMISSION.md   listing metadata and submission checklist
 ```
 
 ### Settings schema and future SI agent

@@ -16,7 +16,7 @@ It is **not** a VPN, proxy, ad blocker, or tracker filter. Traffic still goes wh
 
 ## Status
 
-- **v0.1.1** — first working version, experimental; preparation for Firefox Add-ons (AMO) release.
+- **v0.1.2** — experimental; adds site-access onboarding for Firefox’s optional MV3 host permissions, including Firefox for Android.
 - Targets **Firefox 142+** (Manifest V3, MAIN-world content script support, current data-collection manifest key).
 - English interface; popup keyword matching covers English, French, and Spanish phrases.
 - Everything is local to the Firefox profile.
@@ -124,6 +124,23 @@ npm run build
 
 This repository does not publish to AMO automatically. A developer account at [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) is required to sign and list the add-on.
 
+### Site access permission
+
+Firefox MV3 treats host access as optional. If Mask is not granted access to websites, its page scripts cannot run and nothing will be filled or filtered. On install or update, Mask opens a one-time onboarding page explaining this and offering an **Allow site access** button. The same control appears in the toolbar popup and in Settings whenever access is missing. After granting it, reload the page you were testing.
+
+On Firefox for Android, `about:addons` has no gear icon or local install control; use the hidden **Install extension from file** option described below. After installation, accept the site-access prompt or use Mask’s onboarding page, then reload the page. The extension’s action may appear in the Firefox menu rather than as a toolbar icon, and the desktop-style badge is not available on Android.
+
+### Firefox for Android (signed XPI)
+
+1. Copy the signed `.xpi` to the phone’s Downloads folder.
+2. In Firefox: **menu → Settings → About Firefox**.
+3. Tap the Firefox logo **five times quickly** to enable the debug menu.
+4. Go back to **Settings → Install extension from file**, choose the XPI, review permissions, and tap **Add**.
+5. If Mask’s onboarding page opens, tap **Allow site access** and then **Close this tab**. If it does not open, open Mask from the Firefox menu or Add-ons list and use **Allow site access** there.
+6. Go back to the page and **reload it**. Mask cannot act on a page that was already loaded before access was granted.
+
+Mask is not an ad blocker. On an ad-supported page, only popup-like overlays that match Mask’s keywords are neutralized; the ad itself may remain.
+
 ---
 
 ## Try the demo page
@@ -168,7 +185,7 @@ See [`PRIVACY.md`](PRIVACY.md) for the public privacy policy.
 - **No real data.** Mask never asks for your real name, email, phone, address, or identity.
 - **Local storage only.** Settings live in `browser.storage.local` in this Firefox profile.
 - **Fake values are reserved:** `@example.com` email addresses, `555-01xx` phone numbers, a fictional address and company.
-- **Minimal permissions:** `storage`, plus host access for `<all_urls>` to inspect forms and overlays.
+- **Minimal permissions:** `storage`, plus host access for `<all_urls>` to inspect forms and overlays. Host access can be granted at runtime via the onboarding page, popup, or Settings; it is never used to send data anywhere.
 - **No VPN, proxy, or traffic interception.**
 - **No inline scripts** in extension pages, no third-party assets.
 
@@ -230,7 +247,8 @@ src/
   mask.js                form masking + overlay scanner
   popup.html/.js         toolbar popup
   options.html/.js       settings page
-  ui.css                 shared styles for popup and options (light/dark)
+  onboarding.html/.js   site-access onboarding page
+  ui.css                 shared styles for popup, options and onboarding (light/dark)
 icons/                   generated 16/32/48/96/128 PNGs
 demo/                    manual test bench
 test/lib.test.js         unit tests

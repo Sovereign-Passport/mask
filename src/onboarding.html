@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mask — site access</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="options onboarding">
+  <div class="options-wrap">
+    <header class="brand">
+      <div class="avatar" aria-hidden="true">M</div>
+      <div>
+        <h1>Let Mask work on websites</h1>
+        <p class="tagline">A stand-in persona for the open web — your identity stays with you.</p>
+      </div>
+    </header>
+
+    <p class="status" id="status" role="status" hidden></p>
+
+    <section class="panel" id="grantPanel">
+      <h2>One permission, then Mask can help</h2>
+      <p>Mask fills personal-data forms with a fictional stand-in and neutralizes matching popups. Firefox requires your permission before any page script can run.</p>
+      <div class="info">Mask works locally. It sends nothing anywhere, has no telemetry, and makes no network requests.</div>
+      <div class="actions">
+        <button class="btn" id="grantAccess" type="button">Allow site access</button>
+      </div>
+      <p class="muted">After granting access, go back to the page you were testing and reload it. You can revoke this permission later in Firefox’s Add-ons settings.</p>
+    </section>
+
+    <section class="panel" id="grantedPanel" hidden>
+      <h2>Site access enabled</h2>
+      <p>Mask can now fill forms and neutralize matching popups. Go back to the page you were testing and reload it.</p>
+      <div class="actions">
+        <button class="btn" id="closeTab" type="button">Close this tab</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>What Mask does</h2>
+      <p class="muted">Mask fills empty personal fields with a fictional persona. Its popup filter looks for overlay-like elements whose text matches its keyword list, prefers “Reject all” controls, and hides matching overlays. It is not an ad blocker and leaves normal page content alone.</p>
+    </section>
+
+    <footer class="footer options-footer">
+      <span>Mask v<span id="version"></span> · local only · no telemetry · no network requests</span>
+      <span>Sovereign Passport</span>
+    </footer>
+  </div>
+
+  <script src="onboarding.js"></script>
+</body>
+</html>

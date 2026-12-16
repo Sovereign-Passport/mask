@@ -25,6 +25,18 @@
   <p class="paused-note" id="pausedNote" hidden>Whitelisted on this site. Mask, popup filter and scripted-popup guard are paused here; reloading applies changes.</p>
 
   <main class="stack">
+    <section class="panel" id="accessPanel" hidden>
+      <div class="row">
+        <div>
+          <h2>Site access needed</h2>
+          <p>Mask cannot read or fill pages until Firefox grants site access.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn small" id="grantAccessBtn" type="button">Allow site access</button>
+      </div>
+    </section>
+
     <section class="panel">
       <div class="row">
         <label class="switch" title="Toggle Mask">

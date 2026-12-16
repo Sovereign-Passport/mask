@@ -2,9 +2,30 @@
 
 const SETTINGS_KEY = 'settings';
 const STAT_KEYS = ['mask', 'zap', 'popup'];
+const HOST_ORIGINS = ['<all_urls>'];
 
 let settingsPromise = null;
 const tabStats = new Map();
+
+async function hasHostAccess() {
+  try {
+    return await browser.permissions.contains({ origins: HOST_ORIGINS });
+  } catch (_) {
+    return false;
+  }
+}
+
+function openOnboarding() {
+  try {
+    browser.tabs.create({ url: browser.runtime.getURL('src/onboarding.html') }).catch(() => {});
+  } catch (_) {}
+}
+
+async function openOnboardingIfNeeded(details) {
+  if (!details || (details.reason !== 'install' && details.reason !== 'update')) return;
+  if (await hasHostAccess()) return;
+  openOnboarding();
+}
 
 function emptyStats() {
   return { mask: 0, zap: 0, popup: 0 };
@@ -98,9 +119,10 @@ browser.storage.onChanged.addListener((changes, area) => {
   settingsPromise = Promise.resolve(MaskLib.mergeSettings(changes[SETTINGS_KEY].newValue));
 });
 
-browser.runtime.onInstalled.addListener(() => {
+browser.runtime.onInstalled.addListener((details) => {
   settingsPromise = null;
   getSettings().catch(() => {});
+  void openOnboardingIfNeeded(details);
 });
 
 browser.runtime.onStartup.addListener(() => {

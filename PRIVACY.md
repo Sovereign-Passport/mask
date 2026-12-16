@@ -28,7 +28,7 @@ This local data never leaves your browser and is not visible to the Mask project
 ## Permissions
 
 - **`storage`** — save your settings, fictional persona, keywords, and paused-site list locally.
-- **Host access for all sites (`<all_urls>`)** — let Mask's local content scripts inspect forms and popup-like overlays on pages and embedded frames so it can fill fields with the stand-in persona and hide matching overlays. Mask does not read or transmit page content anywhere.
+- **Host access for all sites (`<all_urls>`)** — let Mask's local content scripts inspect forms and popup-like overlays on pages and embedded frames so it can fill fields with the stand-in persona and hide matching overlays. Firefox treats this as an optional permission: Mask asks for it at install, or later through its onboarding page, popup, or Settings if it was not granted. Mask does not read or transmit page content anywhere.
 
 ## Fictional data
 

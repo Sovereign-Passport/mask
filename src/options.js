@@ -18,8 +18,12 @@ const ui = {
   pausedList: $('pausedList'),
   pausedEmpty: $('pausedEmpty'),
   resetAll: $('optResetAll'),
+  accessPanel: $('accessPanel'),
+  grantAccess: $('optGrantAccess'),
   version: $('version')
 };
+
+const HOST_ORIGINS = ['<all_urls>'];
 
 let settings = null;
 let statusTimer = 0;
@@ -128,6 +132,15 @@ function renderAll() {
   renderPaused();
 }
 
+async function refreshAccess() {
+  try {
+    const granted = await browser.permissions.contains({ origins: HOST_ORIGINS });
+    ui.accessPanel.hidden = !!granted;
+  } catch (_) {
+    ui.accessPanel.hidden = false;
+  }
+}
+
 async function saveKeywordsNow() {
   clearTimeout(keywordTimer);
   const keywords = ui.keywords.value
@@ -223,6 +236,23 @@ function bindEvents() {
       setStatus('All settings reset.');
     }
   });
+
+  ui.grantAccess.addEventListener('click', async () => {
+    let granted = false;
+    try {
+      granted = await browser.permissions.request({ origins: HOST_ORIGINS });
+    } catch (_) {
+      setStatus('Firefox could not open the permission prompt.', true);
+      return;
+    }
+
+    if (granted) {
+      ui.accessPanel.hidden = true;
+      setStatus('Site access granted. Reload the page you were testing.');
+    } else {
+      setStatus('Permission was not granted.', true);
+    }
+  });
 }
 
 async function init() {
@@ -232,6 +262,7 @@ async function init() {
     settings = await browser.runtime.sendMessage({ type: 'mask:getSettings' });
     bindEvents();
     renderAll();
+    void refreshAccess();
   } catch (_) {
     setStatus('Could not load Mask settings.', true);
   }

@@ -1,6 +1,6 @@
 # Firefox Add-ons (AMO) release checklist
 
-This document prepares Mask v0.1.1 for submission to [addons.mozilla.org](https://addons.mozilla.org/). Submitting a listed add-on requires a Mozilla developer account and acceptance of the AMO developer agreement; those steps must be completed by the project owner in the AMO Developer Hub.
+This document prepares Mask v0.1.2 for submission to [addons.mozilla.org](https://addons.mozilla.org/). Submitting a listed add-on requires a Mozilla developer account and acceptance of the AMO developer agreement; those steps must be completed by the project owner in the AMO Developer Hub.
 
 ## 1. Build and verify the package
 
@@ -20,7 +20,7 @@ src/
 icons/
 ```
 
-`manifest.json` must be at the root of the zip. Version must be `0.1.1` and match `package.json`.
+`manifest.json` must be at the root of the zip. Version must be `0.1.2` and match `package.json`.
 
 ## 2. Create the AMO listing
 
@@ -38,7 +38,7 @@ Recommended listing values:
 | Homepage | https://github.com/Sovereign-Passport/mask |
 | Support site | https://github.com/Sovereign-Passport/mask/issues |
 | Privacy policy | https://github.com/Sovereign-Passport/mask/blob/main/PRIVACY.md |
-| Version | 0.1.1 |
+| Version | 0.1.2 |
 | Distribution | **On this site (listed on AMO)** for public availability |
 
 ### Long description
@@ -60,7 +60,7 @@ Recommended listing values:
 ### Permissions justification
 
 - **`storage`** — stores settings, the fictional persona, keywords, and paused sites locally in the Firefox profile. No remote storage.
-- **Host access (`<all_urls>`)** — runs local content scripts on pages and frames to find personal-data fields and popup-like overlays. No data is sent anywhere; there are no network requests.
+- **Host access (`<all_urls>`)** — declared as both install-time host access and optional runtime host access. It runs local content scripts on pages and frames to find personal-data fields and popup-like overlays. No data is sent anywhere; there are no network requests. Firefox MV3 treats host access as optional; if it is not granted at install, Mask opens an onboarding page (`src/onboarding.html`) and provides an **Allow site access** button in the popup and Settings. The button calls `browser.permissions.request({ origins: ["<all_urls>"] })` from a user gesture.
 - **No other permissions** are requested. The scripted-popup guard is a page-world content script and needs no additional permission.
 
 ### Data collection declaration
@@ -73,6 +73,7 @@ Recommended listing values:
 - No remote code, no `eval`, no network requests, no analytics, no third-party assets.
 - Plain source code; there is no build step. The submitted zip is the source.
 - `src/guard-main.js` runs in the page's main world and wraps `window.open` to block popups that occur without a recent user gesture.
+- `src/onboarding.html` / `src/onboarding.js` explain and request the optional `<all_urls>` host permission from a click. They open automatically after install or update only when that permission is missing. No data leaves the browser.
 - `src/mask.js` runs in the isolated content-script world and:
   - fills empty personal fields with the fictional persona, skipping passwords, payment fields, search fields, hidden/offscreen fields, and non-empty fields;
   - scans only popup-like overlays, clicks a reject-style control when present, and hides overlays matching the keyword list.
@@ -90,7 +91,7 @@ AMO listings should include 1–3 screenshots at 1280×800 (PNG or JPEG). Captur
 
 ## 4. Submit and wait for review
 
-1. Upload the zip from `web-ext-artifacts/` for version `0.1.1`.
+1. Upload the zip from `web-ext-artifacts/` for version `0.1.2`.
 2. Choose the listed distribution option for public availability on AMO.
 3. Complete the listing fields, screenshots, and reviewer notes above.
 4. Submit for review. Listed add-ons are reviewed by Mozilla; review can take days. Watch the developer account email and respond to any reviewer questions.
@@ -162,7 +163,7 @@ web-ext sign \
     '.gitignore' 'web-ext-artifacts/**'
 ```
 
-- On the first run, `web-ext` creates the add-on record under the API-key account if it does not exist yet, using the manifest GUID `mask@sovereign-passport.id`, and uploads version `0.1.1`.
+- On the first run, `web-ext` creates the add-on record under the API-key account if it does not exist yet, using the manifest GUID `mask@sovereign-passport.id`, and uploads the current manifest version (currently `0.1.2`).
 - When signing succeeds, the signed `.xpi` is downloaded into `web-ext-artifacts/`. This is the file to attach to a GitHub Release and distribute on your own site.
 - An unlisted build installs in regular Firefox but is not searchable on AMO. It is still subject to Mozilla's add-on policies and review.
 

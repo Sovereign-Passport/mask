@@ -17,10 +17,14 @@ const ui = {
   guardEnabled: $('guardEnabled'),
   autoRejectCookies: $('autoRejectCookies'),
   stats: $('stats'),
+  accessPanel: $('accessPanel'),
+  grantAccessBtn: $('grantAccessBtn'),
   status: $('status'),
   optionsBtn: $('optionsBtn'),
   version: $('version')
 };
+
+const HOST_ORIGINS = ['<all_urls>'];
 
 let settings = null;
 let currentTab = null;
@@ -111,6 +115,15 @@ function renderSite() {
   ui.pausedNote.hidden = !paused;
 }
 
+async function refreshAccess() {
+  try {
+    const granted = await browser.permissions.contains({ origins: HOST_ORIGINS });
+    ui.accessPanel.hidden = !!granted;
+  } catch (_) {
+    ui.accessPanel.hidden = false;
+  }
+}
+
 function renderStats(stats) {
   const s = stats || { mask: 0, zap: 0, popup: 0 };
   const total = (s.mask || 0) + (s.zap || 0) + (s.popup || 0);
@@ -183,6 +196,23 @@ function bindEvents() {
     }
   });
 
+  ui.grantAccessBtn.addEventListener('click', async () => {
+    let granted = false;
+    try {
+      granted = await browser.permissions.request({ origins: HOST_ORIGINS });
+    } catch (_) {
+      setStatus('Firefox could not open the permission prompt.', true);
+      return;
+    }
+
+    if (granted) {
+      ui.accessPanel.hidden = true;
+      setStatus('Site access granted. Close this popup and reload the page.');
+    } else {
+      setStatus('Permission was not granted.', true);
+    }
+  });
+
   ui.optionsBtn.addEventListener('click', () => {
     browser.runtime.openOptionsPage();
     window.close();
@@ -205,6 +235,7 @@ async function init() {
 
     bindEvents();
     renderAll();
+    void refreshAccess();
 
     if (currentTab && typeof currentTab.id === 'number') {
       const stats = await browser.runtime.sendMessage({ type: 'mask:getStats', tabId: currentTab.id });

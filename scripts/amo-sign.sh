@@ -8,6 +8,9 @@ if [[ "$channel" != "unlisted" && "$channel" != "listed" ]]; then
   echo "Usage: $0 [unlisted|listed]" >&2
   exit 2
 fi
+# AMO review can take longer than a few minutes. Set to 0 to upload and return
+# immediately; the printed Developer Hub URL can be used to download later.
+approval_timeout="${AMO_APPROVAL_TIMEOUT:-1800000}"
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 env_file="${AMO_ENV_FILE:-$HOME/.config/mask/amo.env}"
@@ -79,7 +82,7 @@ WEB_EXT_API_KEY="$amo_key" WEB_EXT_API_SECRET="$amo_secret" \
   --source-dir . \
   --artifacts-dir web-ext-artifacts \
   --channel="$channel" \
-  --approval-timeout=300000 \
+  --approval-timeout="$approval_timeout" \
   --ignore-files \
     'demo' 'demo/**' \
     'scripts' 'scripts/**' \

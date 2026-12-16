@@ -166,6 +166,7 @@ web-ext sign \
 - On the first run, `web-ext` creates the add-on record under the API-key account if it does not exist yet, using the manifest GUID `mask@sovereign-passport.id`, and uploads the current manifest version (currently `0.1.2`).
 - When signing succeeds, the signed `.xpi` is downloaded into `web-ext-artifacts/`. This is the file to attach to a GitHub Release and distribute on your own site.
 - An unlisted build installs in regular Firefox but is not searchable on AMO. It is still subject to Mozilla's add-on policies and review.
+- The helper waits up to 30 minutes for approval (`AMO_APPROVAL_TIMEOUT` overrides this in milliseconds). If it reports **Approval: timeout exceeded**, the version was already uploaded successfully: **do not upload the same version again**. Open the Developer Hub URL printed in the error, wait for the version to be approved, and download the signed `.xpi` from that page. For a non-blocking upload, use `AMO_APPROVAL_TIMEOUT=0 ./scripts/amo-sign.sh unlisted`; web-ext prints the Developer Hub URL and exits.
 
 ### Sign or submit a listed build
 

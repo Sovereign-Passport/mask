@@ -249,6 +249,26 @@
     }
   }
 
+  function recentSiteFromTabs(tabs) {
+    if (!Array.isArray(tabs)) return '';
+    let bestHost = '';
+    let bestAccessed = -1;
+
+    for (const tab of tabs) {
+      if (!tab || typeof tab !== 'object') continue;
+      const host = siteFromUrl(tab.url || '');
+      if (!host) continue;
+      const accessed = Number(tab.lastAccessed);
+      const stamp = Number.isFinite(accessed) ? accessed : 0;
+      if (!bestHost || stamp > bestAccessed) {
+        bestHost = host;
+        bestAccessed = stamp;
+      }
+    }
+
+    return bestHost;
+  }
+
   function mergeSettings(raw, rnd) {
     const defaults = defaultSettings(rnd);
     if (!raw || typeof raw !== 'object') return defaults;
@@ -430,6 +450,7 @@
     mergeSettings,
     normalizeSite,
     siteFromUrl,
+    recentSiteFromTabs,
     fieldGroup,
     isFieldEnabled,
     valueForField,

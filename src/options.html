@@ -120,9 +120,27 @@
 
     <section class="panel">
       <h2>Whitelisted sites</h2>
-      <p class="muted">Paused sites receive no Mask, no popup filtering and no scripted-popup guard. Add a site with “Pause here” in the toolbar popup. Reload open tabs after changing this list.</p>
+      <p class="muted">Paused sites receive no Mask, no popup filtering and no scripted-popup guard. Use the recent-site button or add a hostname below. On Firefox for Android, Mask may be in the browser menu rather than the toolbar.</p>
+
+      <div class="pause-recent" id="pauseRecent" hidden>
+        <div>
+          <span class="label">Recent site</span>
+          <strong id="pauseRecentHost"></strong>
+        </div>
+        <button class="btn small" id="pauseRecentBtn" type="button">Pause this site</button>
+      </div>
+
+      <div class="site-add">
+        <label for="pauseSiteInput">Add a site</label>
+        <div class="site-add-row">
+          <input type="text" id="pauseSiteInput" placeholder="example.com or https://example.com" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button class="btn" id="pauseSiteBtn" type="button">Pause site</button>
+        </div>
+      </div>
+
       <div class="paused-list" id="pausedList"></div>
       <p class="muted" id="pausedEmpty">No whitelisted sites yet.</p>
+      <p class="muted">Reload open tabs after changing this list.</p>
     </section>
 
     <section class="panel">

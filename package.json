@@ -1,6 +1,6 @@
 {
   "name": "mask-firefox",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Mask — a stand-in persona and popup filter for Firefox.",
   "license": "MIT",

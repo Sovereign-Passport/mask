@@ -1,6 +1,6 @@
 # Firefox Add-ons (AMO) release checklist
 
-This document prepares Mask v0.1.2 for submission to [addons.mozilla.org](https://addons.mozilla.org/). Submitting a listed add-on requires a Mozilla developer account and acceptance of the AMO developer agreement; those steps must be completed by the project owner in the AMO Developer Hub.
+This document prepares Mask v0.1.3 for submission to [addons.mozilla.org](https://addons.mozilla.org/). Submitting a listed add-on requires a Mozilla developer account and acceptance of the AMO developer agreement; those steps must be completed by the project owner in the AMO Developer Hub.
 
 ## 1. Build and verify the package
 
@@ -20,7 +20,7 @@ src/
 icons/
 ```
 
-`manifest.json` must be at the root of the zip. Version must be `0.1.2` and match `package.json`.
+`manifest.json` must be at the root of the zip. Version must be `0.1.3` and match `package.json`.
 
 ## 2. Create the AMO listing
 
@@ -38,7 +38,7 @@ Recommended listing values:
 | Homepage | https://github.com/Sovereign-Passport/mask |
 | Support site | https://github.com/Sovereign-Passport/mask/issues |
 | Privacy policy | https://github.com/Sovereign-Passport/mask/blob/main/PRIVACY.md |
-| Version | 0.1.2 |
+| Version | 0.1.3 |
 | Distribution | **On this site (listed on AMO)** for public availability |
 
 ### Long description
@@ -53,7 +53,7 @@ Recommended listing values:
 >
 > **Scripted popup guard** allows `window.open` only after a real click or key press and blocks background popups.
 >
-> **Whitelist** lets you pause Mask, the popup filter, and the scripted-popup guard on a site with one click, then resume it from Settings.
+> **Whitelist** lets you pause Mask, the popup filter, and the scripted-popup guard on a site from the popup or directly in Settings, then resume it from Settings. Settings also offers a recent-site shortcut and a manual hostname field for Firefox for Android, where the toolbar popup can be hard to reach.
 >
 > Everything protective is on by default. Settings live only in your Firefox profile. If a site wants the real person, it must ask.
 
@@ -91,7 +91,7 @@ AMO listings should include 1–3 screenshots at 1280×800 (PNG or JPEG). Captur
 
 ## 4. Submit and wait for review
 
-1. Upload the zip from `web-ext-artifacts/` for version `0.1.2`.
+1. Upload the zip from `web-ext-artifacts/` for version `0.1.3`.
 2. Choose the listed distribution option for public availability on AMO.
 3. Complete the listing fields, screenshots, and reviewer notes above.
 4. Submit for review. Listed add-ons are reviewed by Mozilla; review can take days. Watch the developer account email and respond to any reviewer questions.
@@ -163,7 +163,7 @@ web-ext sign \
     '.gitignore' 'web-ext-artifacts/**'
 ```
 
-- On the first run, `web-ext` creates the add-on record under the API-key account if it does not exist yet, using the manifest GUID `mask@sovereign-passport.id`, and uploads the current manifest version (currently `0.1.2`).
+- On the first run, `web-ext` creates the add-on record under the API-key account if it does not exist yet, using the manifest GUID `mask@sovereign-passport.id`, and uploads the current manifest version (currently `0.1.3`).
 - When signing succeeds, the signed `.xpi` is downloaded into `web-ext-artifacts/`. This is the file to attach to a GitHub Release and distribute on your own site.
 - An unlisted build installs in regular Firefox but is not searchable on AMO. It is still subject to Mozilla's add-on policies and review.
 - The helper waits up to 30 minutes for approval (`AMO_APPROVAL_TIMEOUT` overrides this in milliseconds). If it reports **Approval: timeout exceeded**, the version was already uploaded successfully: **do not upload the same version again**. Open the Developer Hub URL printed in the error, wait for the version to be approved, and download the signed `.xpi` from that page. For a non-blocking upload, use `AMO_APPROVAL_TIMEOUT=0 ./scripts/amo-sign.sh unlisted`; web-ext prints the Developer Hub URL and exits.

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Mask — stand-in persona & popup filter",
   "short_name": "Mask",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Presents a fake persona to personal-data forms and neutralizes unwanted popups. Your real identity stays with you.",
   "homepage_url": "https://github.com/Sovereign-Passport/mask",
   "browser_specific_settings": {

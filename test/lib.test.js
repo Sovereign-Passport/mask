@@ -192,3 +192,17 @@ test('site helpers normalize hosts and recognise file pages', () => {
   assert.equal(MaskLib.normalizeSite('bad site!'), '');
   assert.equal(MaskLib.normalizeSite('..example.com..'), 'example.com');
 });
+
+test('recentSiteFromTabs picks the most recently accessed web tab', () => {
+  const site = MaskLib.recentSiteFromTabs([
+    { url: 'moz-extension://test/src/options.html', lastAccessed: 9999 },
+    { url: 'about:addons', lastAccessed: 9998 },
+    { url: 'https://older.example/page', lastAccessed: 100 },
+    { url: 'https://WWW.Example.com/path', lastAccessed: 300 }
+  ]);
+
+  assert.equal(site, 'www.example.com');
+  assert.equal(MaskLib.recentSiteFromTabs([]), '');
+  assert.equal(MaskLib.recentSiteFromTabs('nope'), '');
+  assert.equal(MaskLib.recentSiteFromTabs([{ url: 'about:newtab', lastAccessed: 50 }]), '');
+});

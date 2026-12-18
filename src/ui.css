@@ -471,8 +471,9 @@ dd {
   font-size: 11.5px;
 }
 
-.form-grid input,
-.options textarea {
+.options .form-grid input,
+.options textarea,
+.site-add input {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -483,8 +484,9 @@ dd {
   font-size: 13px;
 }
 
-.form-grid input:focus,
-.options textarea:focus {
+.options .form-grid input:focus,
+.options textarea:focus,
+.site-add input:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   border-color: transparent;
@@ -518,6 +520,58 @@ dd {
   line-height: 1.5;
 }
 
+.pause-recent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-soft);
+}
+
+.pause-recent > div {
+  min-width: 0;
+}
+
+.pause-recent .label {
+  display: block;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.pause-recent strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.site-add {
+  margin-top: 12px;
+}
+
+.site-add label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.site-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.site-add-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .paused-list {
   margin-top: 8px;
 }
@@ -547,6 +601,19 @@ dd {
 
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .pause-recent {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .site-add-row {
+    flex-wrap: wrap;
+  }
+
+  .site-add-row input {
+    flex-basis: 100%;
   }
 
   .options h1 {

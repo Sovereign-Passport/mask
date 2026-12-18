@@ -17,6 +17,11 @@ const ui = {
   resetKeywords: $('optResetKeywords'),
   pausedList: $('pausedList'),
   pausedEmpty: $('pausedEmpty'),
+  pauseRecent: $('pauseRecent'),
+  pauseRecentHost: $('pauseRecentHost'),
+  pauseRecentBtn: $('pauseRecentBtn'),
+  pauseSiteInput: $('pauseSiteInput'),
+  pauseSiteBtn: $('pauseSiteBtn'),
   resetAll: $('optResetAll'),
   accessPanel: $('accessPanel'),
   grantAccess: $('optGrantAccess'),
@@ -28,6 +33,7 @@ const HOST_ORIGINS = ['<all_urls>'];
 let settings = null;
 let statusTimer = 0;
 let keywordTimer = 0;
+let recentHost = '';
 
 function setStatus(text, isError) {
   clearTimeout(statusTimer);
@@ -94,6 +100,40 @@ function updateKeywordCount() {
   ui.keywordCount.textContent = `(${count} phrase${count === 1 ? '' : 's'})`;
 }
 
+function renderRecent() {
+  if (!recentHost) {
+    ui.pauseRecent.hidden = true;
+    return;
+  }
+
+  const isPaused = settings.pausedSites.includes(recentHost);
+  ui.pauseRecent.hidden = false;
+  ui.pauseRecentHost.textContent = recentHost;
+  ui.pauseRecentHost.title = recentHost;
+  ui.pauseRecentBtn.textContent = isPaused ? 'Resume this site' : 'Pause this site';
+  ui.pauseRecentBtn.title = isPaused
+    ? `Resume Mask on ${recentHost}`
+    : `Pause Mask on ${recentHost}`;
+}
+
+async function setSitePaused(site, shouldPause) {
+  const next = new Set(settings.pausedSites);
+  if (shouldPause) next.add(site);
+  else next.delete(site);
+
+  const saved = await sendUpdate({ pausedSites: [...next] });
+  if (!saved) return false;
+
+  renderPaused();
+  renderRecent();
+  setStatus(
+    shouldPause
+      ? `Paused on ${site}. Reload open tabs to apply.`
+      : `Resumed on ${site}. Reload open tabs to apply.`
+  );
+  return true;
+}
+
 function renderPaused() {
   ui.pausedList.replaceChildren();
   ui.pausedEmpty.hidden = settings.pausedSites.length > 0;
@@ -109,13 +149,8 @@ function renderPaused() {
     button.type = 'button';
     button.className = 'btn small';
     button.textContent = 'Resume';
-    button.addEventListener('click', async () => {
-      const next = settings.pausedSites.filter((entry) => entry !== site);
-      const saved = await sendUpdate({ pausedSites: next });
-      if (saved) {
-        renderPaused();
-        setStatus(`Resumed on ${site}. Reload open tabs to apply.`);
-      }
+    button.addEventListener('click', () => {
+      void setSitePaused(site, false);
     });
 
     row.append(name, button);
@@ -130,6 +165,7 @@ function renderAll() {
   renderPersonaInputs();
   renderKeywords();
   renderPaused();
+  renderRecent();
 }
 
 async function refreshAccess() {
@@ -139,6 +175,25 @@ async function refreshAccess() {
   } catch (_) {
     ui.accessPanel.hidden = false;
   }
+}
+
+async function refreshRecentSite() {
+  recentHost = '';
+
+  try {
+    const granted = await browser.permissions.contains({ origins: HOST_ORIGINS });
+    if (!granted) {
+      renderRecent();
+      return;
+    }
+
+    const tabs = await browser.tabs.query({});
+    recentHost = MaskLib.recentSiteFromTabs(tabs);
+  } catch (_) {
+    recentHost = '';
+  }
+
+  renderRecent();
 }
 
 async function saveKeywordsNow() {
@@ -151,6 +206,23 @@ async function saveKeywordsNow() {
   const saved = await sendUpdate({ keywords });
   updateKeywordCount();
   if (saved) setStatus('Saved.');
+}
+
+async function pauseEnteredSite() {
+  const site = MaskLib.normalizeSite(ui.pauseSiteInput.value);
+  if (!site) {
+    setStatus('Enter a site like example.com.', true);
+    ui.pauseSiteInput.focus();
+    return;
+  }
+
+  if (settings.pausedSites.includes(site)) {
+    setStatus(`${site} is already paused.`);
+    return;
+  }
+
+  const saved = await setSitePaused(site, true);
+  if (saved) ui.pauseSiteInput.value = '';
 }
 
 function bindEvents() {
@@ -228,6 +300,22 @@ function bindEvents() {
     await saveKeywordsNow();
   });
 
+  ui.pauseRecentBtn.addEventListener('click', () => {
+    if (!recentHost) return;
+    const isPaused = settings.pausedSites.includes(recentHost);
+    void setSitePaused(recentHost, !isPaused);
+  });
+
+  ui.pauseSiteBtn.addEventListener('click', () => {
+    void pauseEnteredSite();
+  });
+
+  ui.pauseSiteInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    void pauseEnteredSite();
+  });
+
   ui.resetAll.addEventListener('click', async () => {
     if (!window.confirm('Reset all Mask settings to defaults?')) return;
     const saved = await sendUpdate(MaskLib.defaultSettings());
@@ -249,6 +337,7 @@ function bindEvents() {
     if (granted) {
       ui.accessPanel.hidden = true;
       setStatus('Site access granted. Reload the page you were testing.');
+      void refreshRecentSite();
     } else {
       setStatus('Permission was not granted.', true);
     }
@@ -263,6 +352,7 @@ async function init() {
     bindEvents();
     renderAll();
     void refreshAccess();
+    void refreshRecentSite();
   } catch (_) {
     setStatus('Could not load Mask settings.', true);
   }

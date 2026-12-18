@@ -16,7 +16,7 @@ It is **not** a VPN, proxy, ad blocker, or tracker filter. Traffic still goes wh
 
 ## Status
 
-- **v0.1.2** — experimental; adds site-access onboarding for Firefox’s optional MV3 host permissions, including Firefox for Android.
+- **v0.1.3** — experimental; adds a **Pause a site** control in Settings (recent-site shortcut and manual hostname), for Firefox for Android where the toolbar popup is awkward to reach. Includes v0.1.2’s site-access onboarding for Firefox’s optional MV3 host permissions.
 - Targets **Firefox 142+** (Manifest V3, MAIN-world content script support, current data-collection manifest key).
 - English interface; popup keyword matching covers English, French, and Spanish phrases.
 - Everything is local to the Firefox profile.
@@ -68,6 +68,7 @@ Mask waits briefly after page load before its first fill pass so Firefox’s bui
 ### 4. Whitelist / pause per site
 
 - “Pause here” in the toolbar popup adds the current top-level hostname to the whitelist and reloads the page.
+- In Settings, **Recent site → Pause this site** pauses the most recently viewed website, and **Add a site** accepts a hostname or URL. This is the fallback when the toolbar popup is not visible, as is often the case on Firefox for Android.
 - Whitelisted sites receive no Mask, no popup filtering, and no scripted-popup guard.
 - Paused sites are listed in Settings, where each can be resumed.
 - Pausing applies to the top-level site, so a paused site’s third-party iframes are also left alone.
@@ -128,7 +129,7 @@ This repository does not publish to AMO automatically. A developer account at [F
 
 Firefox MV3 treats host access as optional. If Mask is not granted access to websites, its page scripts cannot run and nothing will be filled or filtered. On install or update, Mask opens a one-time onboarding page explaining this and offering an **Allow site access** button. The same control appears in the toolbar popup and in Settings whenever access is missing. After granting it, reload the page you were testing.
 
-On Firefox for Android, `about:addons` has no gear icon or local install control; use the hidden **Install extension from file** option described below. After installation, accept the site-access prompt or use Mask’s onboarding page, then reload the page. The extension’s action may appear in the Firefox menu rather than as a toolbar icon, and the desktop-style badge is not available on Android.
+On Firefox for Android, `about:addons` has no gear icon or local install control; use the hidden **Install extension from file** option described below. After installation, accept the site-access prompt or use Mask’s onboarding page, then reload the page. The extension’s action may appear in the Firefox menu rather than as a toolbar icon, and the desktop-style badge is not available on Android. If the action popup is hard to find, open Mask’s Settings and use **Recent site → Pause this site** or **Add a site**.
 
 ### Firefox for Android (signed XPI)
 
